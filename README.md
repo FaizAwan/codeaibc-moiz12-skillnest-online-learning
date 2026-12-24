@@ -1,2 +1,5 @@
-# codeaibc-moiz12-skillnest-online-learning
-SkillNest Online Learning by Moiz Ur Rehman
+# SkillNest Online Learning
+
+Built by **Moiz Ur Rehman** with CodeAIBC Studio.
+
+Live website: https://codeaibc.commandercity.org/moiz12/skillnest-online-learning/

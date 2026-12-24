@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>SkillNest — Online Learning Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f2f1fb; --panel:#ffffff; --panel2:#ebe9fb; --ink:#171233; --muted:#5d5878;
+  --line:#ddd9f2; --violet:#6c4cf1; --violet-d:#4b2fd6; --lime:#c8f169; --lime-ink:#2c4a08;
+  --coral:#ff6b57; --amber:#ffb020; --teal:#12b5a5; --side:#171233; --side-ink:#cfc9f5;
+  --shadow:0 18px 40px -18px rgba(40,25,110,.28); --r:20px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0d0a24;--panel:#1a1638;--panel2:#241e4d;--ink:#f1efff;--muted:#a49fd0;--line:#322b63;
+  --side:#09071c;--shadow:0 18px 40px -18px rgba(0,0,0,.7)}
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{overflow-x:clip;font-family:"Public Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+h1,h2,h3,.disp{font-family:"Bricolage Grotesque",sans-serif;line-height:1.05;letter-spacing:-.01em}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;min-height:2.25rem}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:8px}
+
+/* ---------- app shell: fixed sidebar (desktop) ---------- */
+.side{position:fixed;inset:0 auto 0 0;width:248px;background:var(--side);color:var(--side-ink);
+  padding:26px 20px;display:flex;flex-direction:column;gap:26px;z-index:50;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:11px;color:#fff}
+.logo .mark{width:42px;height:42px;border-radius:13px;background:var(--lime);display:grid;place-items:center;
+  font-family:"Bricolage Grotesque";font-weight:800;font-size:22px;color:var(--lime-ink);transform:rotate(-6deg)}
+.logo b{font-family:"Bricolage Grotesque";font-size:23px;display:block;line-height:1}
+.logo small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8f88c4}
+.nav{display:grid;gap:4px}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:13px;font-weight:600;font-size:15px;min-height:44px}
+.nav a svg{width:19px;height:19px;flex:none}
+.nav a:hover{background:#241e4d;color:#fff}
+.nav a.on{background:var(--violet);color:#fff}
+.streak{background:#241e4d;border:1px solid #372e72;border-radius:18px;padding:16px;color:#fff}
+.streak .flame{font-size:26px}
+.streak b{font-family:"Bricolage Grotesque";font-size:20px}
+.streak p{font-size:13px;color:var(--side-ink)}
+.week{display:flex;gap:6px;margin-top:12px}
+.week span{flex:1;height:30px;border-radius:9px;background:#171233;display:grid;place-items:center;font-size:11px;font-weight:700;color:#8f88c4}
+.week span.done{background:var(--lime);color:var(--lime-ink)}
+.week span.today{outline:2px dashed var(--amber);color:var(--amber)}
+.side .xp{margin-top:auto;background:linear-gradient(140deg,var(--violet),#9a5cf1);border-radius:18px;padding:16px;color:#fff}
+.side .xp b{font-family:"Bricolage Grotesque";font-size:19px}
+.side .xp p{font-size:13px;opacity:.9}
+.bar{height:9px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:var(--lime);border-radius:99px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.main{margin-left:248px;padding:30px clamp(18px,4vw,52px) 70px;max-width:1280px}
+.topbar{display:none}
+
+/* ---------- hero dashboard ---------- */
+.hello{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:20px}
+.hello p{color:var(--muted);font-weight:600;font-size:14px}
+.hello h1{font-size:clamp(30px,4.4vw,48px)}
+.hello h1 .rot{color:var(--violet);display:inline-block;min-width:5.2ch}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);
+  border-radius:99px;padding:8px 15px;font-weight:700;font-size:14px;box-shadow:var(--shadow)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--coral);animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,107,87,.5)}50%{box-shadow:0 0 0 7px rgba(255,107,87,0)}}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow)}
+.live{overflow:hidden;position:relative}
+.live .ph{position:relative}
+.live .ph img{width:100%;height:330px;object-fit:cover}
+.live .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(15,8,45,.78))}
+.live-tag{position:absolute;top:16px;left:16px;z-index:2;background:var(--coral);color:#fff;font-weight:800;
+  font-size:12px;letter-spacing:.1em;padding:7px 13px;border-radius:99px;display:flex;gap:7px;align-items:center}
+.live-tag .dot{background:#fff}
+.watch{position:absolute;top:16px;right:16px;z-index:2;background:rgba(15,8,45,.65);color:#fff;font-size:13px;
+  font-weight:700;padding:7px 13px;border-radius:99px;backdrop-filter:blur(4px)}
+.live-info{position:absolute;left:20px;right:20px;bottom:16px;z-index:2;color:#fff;display:flex;gap:16px;align-items:flex-end;justify-content:space-between}
+.live-info h2{font-size:clamp(21px,2.6vw,29px)}
+.live-info p{opacity:.88;font-size:14px}
+.play{flex:none;width:62px;height:62px;border-radius:50%;border:none;background:var(--lime);color:var(--lime-ink);
+  display:grid;place-items:center;transition:transform .25s}
+.play:hover{transform:scale(1.08)}
+.play svg{width:24px;height:24px}
+.wave{display:flex;gap:3px;align-items:flex-end;height:26px;margin-top:8px}
+.wave i{width:4px;border-radius:3px;background:var(--lime);height:30%}
+.playing .wave i{animation:eq .9s ease-in-out infinite alternate}
+.wave i:nth-child(3n){animation-delay:.15s}.wave i:nth-child(4n){animation-delay:.3s}.wave i:nth-child(5n){animation-delay:.45s}
+@keyframes eq{from{height:18%}to{height:100%}}
+.playlist{padding:14px;display:grid;gap:6px}
+.lesson{display:flex;gap:13px;align-items:center;text-align:left;width:100%;background:none;border:1px solid transparent;
+  border-radius:15px;padding:10px 12px;color:var(--ink)}
+.lesson:hover{background:var(--panel2)}
+.lesson.on{background:var(--panel2);border-color:var(--line)}
+.lesson .n{width:36px;height:36px;flex:none;border-radius:11px;background:var(--panel2);display:grid;place-items:center;font-weight:800;font-size:14px}
+.lesson.on .n{background:var(--violet);color:#fff}
+.lesson b{display:block;font-size:15px;line-height:1.3}
+.lesson small{color:var(--muted);font-weight:600}
+.lesson .tick{margin-left:auto;color:var(--teal);font-weight:800}
+.side-stack{display:grid;gap:22px;align-content:start}
+.goal{padding:22px;display:flex;gap:18px;align-items:center}
+.ring{position:relative;width:104px;height:104px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .track{stroke:var(--panel2)} .ring .prog{stroke:var(--violet);stroke-linecap:round;transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:"Bricolage Grotesque";font-size:24px}
+.goal h3{font-size:20px}.goal p{color:var(--muted);font-size:14px}
+.search-card{padding:22px}
+.search-card h3{font-size:20px;margin-bottom:12px}
+.search{display:flex;gap:9px}
+.search input{flex:1;min-width:0;border:2px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:14px;padding:12px 15px;font:inherit;font-weight:600;min-height:48px}
+.search input:focus{border-color:var(--violet);outline:none}
+.btn{border:none;border-radius:14px;padding:12px 20px;font-weight:800;background:var(--violet);color:#fff;transition:transform .2s,background .2s}
+.btn:hover{background:var(--violet-d);transform:translateY(-2px)}
+.btn.lime{background:var(--lime);color:var(--lime-ink)}
+.btn.ghost{background:var(--panel2);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;
+  padding:8px 15px;font-weight:700;font-size:14px;min-height:38px}
+.chip:hover{border-color:var(--violet)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px}
+.stat{padding:20px;border-radius:22px}
+.stat b{font-family:"Bricolage Grotesque";font-size:32px;display:block}
+.stat>span{color:var(--muted);font-weight:600;font-size:14px}
+.stat:nth-child(1){background:var(--lime);color:var(--lime-ink)}.stat:nth-child(1)>span{color:#4c6b1e}
+.stat:nth-child(2){background:#ffe3de}.stat:nth-child(3){background:#d9f4f0}.stat:nth-child(4){background:#ffeecb}
+@media(prefers-color-scheme:dark){.stat:nth-child(2){background:#4a2430}.stat:nth-child(3){background:#123f3a}.stat:nth-child(4){background:#4a3a12}}
+
+/* marquee */
+.marquee{margin:44px 0 0;background:var(--side);color:#fff;overflow:hidden;border-radius:16px;
+  transform:rotate(-.8deg);padding:13px 0}
+.mq-track{display:flex;gap:38px;width:max-content;animation:mq 26s linear infinite;font-family:"Bricolage Grotesque";font-weight:700;font-size:17px;white-space:nowrap}
+.mq-track span{display:flex;gap:38px;align-items:center}
+.mq-track i{color:var(--lime);font-style:normal}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* sections */
+section{margin-top:64px}
+.sec-head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:24px}
+.sec-head h2{font-size:clamp(28px,3.6vw,40px)}
+.sec-head p{color:var(--muted);font-weight:600;max-width:46ch}
+.kick{display:inline-block;background:var(--panel2);color:var(--violet);font-weight:800;font-size:12px;
+  letter-spacing:.12em;text-transform:uppercase;padding:6px 12px;border-radius:99px;margin-bottom:10px}
+@media(prefers-color-scheme:dark){.kick{color:#b7a8ff}}
+
+/* courses */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.course{overflow:hidden;display:flex;flex-direction:column;transition:transform .3s}
+.course:hover{transform:translateY(-6px) rotate(-.4deg)}
+.course .thumb{position:relative}
+.course .thumb img{width:100%;height:172px;object-fit:cover}
+.course .cat{position:absolute;top:12px;left:12px;background:rgba(15,8,45,.72);color:#fff;font-size:12px;
+  font-weight:800;letter-spacing:.06em;padding:6px 11px;border-radius:99px;backdrop-filter:blur(3px)}
+.course .lvl{position:absolute;bottom:12px;right:12px;background:var(--lime);color:var(--lime-ink);font-size:12px;font-weight:800;padding:5px 10px;border-radius:8px}
+.course .body{padding:18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.course h3{font-size:20px}
+.course .meta{color:var(--muted);font-size:13.5px;font-weight:600;display:flex;gap:14px;flex-wrap:wrap}
+.course .meta .star{color:var(--amber)}
+.course .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:8px}
+.price{font-family:"Bricolage Grotesque";font-size:21px}
+.price small{font-family:"Public Sans";font-size:13px;color:var(--muted);font-weight:700;text-decoration:line-through;margin-left:5px}
+.enroll{border:none;border-radius:12px;padding:11px 17px;font-weight:800;background:var(--ink);color:var(--bg)}
+.enroll:hover{background:var(--violet);color:#fff}
+.enroll.in{background:var(--teal);color:#fff}
+.empty{grid-column:1/-1;text-align:center;padding:48px 20px;color:var(--muted);font-weight:600}
+
+/* my learning */
+.mine{padding:22px}
+.mine-list{display:grid;gap:12px;margin-top:6px}
+.mine-item{display:flex;gap:14px;align-items:center;background:var(--panel2);border-radius:16px;padding:13px 16px;flex-wrap:wrap}
+.mine-item b{flex:1;min-width:170px}
+.mine-item .bar{background:var(--line);width:150px;margin:0}
+.mine-item .bar i{background:var(--teal)}
+.mine-item small{font-weight:700;color:var(--muted)}
+.mine .none{color:var(--muted);font-weight:600}
+
+/* path */
+.path-wrap{display:grid;grid-template-columns:1fr 340px;gap:26px;align-items:start}
+.path{position:relative;padding:8px 0 8px 8px}
+.path::before{content:"";position:absolute;left:31px;top:14px;bottom:14px;width:4px;border-radius:4px;
+  background:repeating-linear-gradient(180deg,var(--violet) 0 10px,transparent 10px 20px);opacity:.55}
+.node{display:flex;gap:20px;align-items:flex-start;width:100%;background:none;border:none;text-align:left;
+  padding:14px 10px;color:var(--ink);border-radius:18px;position:relative}
+.node:hover{background:var(--panel)}
+.node .ball{width:48px;height:48px;flex:none;border-radius:50%;background:var(--panel);border:3px solid var(--line);
+  display:grid;place-items:center;font-family:"Bricolage Grotesque";font-weight:800;font-size:17px;z-index:1;transition:.3s}
+.node.done .ball{background:var(--teal);border-color:var(--teal);color:#fff}
+.node.on .ball{background:var(--violet);border-color:var(--violet);color:#fff;transform:scale(1.14)}
+.node b{font-size:18px;display:block;font-family:"Bricolage Grotesque"}
+.node p{color:var(--muted);font-size:14px;max-width:44ch}
+.node-detail{padding:26px;position:sticky;top:24px;background:var(--side);color:#fff;border:none}
+.node-detail .kick{background:#2c2560;color:var(--lime)}
+.node-detail h3{font-size:26px;margin-bottom:9px}
+.node-detail p{color:var(--side-ink);font-size:15px}
+.node-detail ul{margin:16px 0 20px;padding-left:19px;display:grid;gap:7px;color:var(--side-ink);font-weight:600;font-size:14.5px}
+
+/* quiz */
+.quiz{display:grid;grid-template-columns:.85fr 1.15fr;gap:0;overflow:hidden}
+.quiz-left{background:linear-gradient(150deg,var(--violet),#9a5cf1);color:#fff;padding:32px}
+.quiz-left h2{font-size:32px;margin-bottom:10px}
+.quiz-left p{opacity:.92}
+.quiz-score{margin-top:24px;background:rgba(255,255,255,.16);border-radius:16px;padding:16px}
+.quiz-score b{font-family:"Bricolage Grotesque";font-size:30px}
+.quiz-right{padding:32px}
+.q-num{font-weight:800;color:var(--violet);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.quiz-right h3{font-size:23px;margin:8px 0 18px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:15px;
+  padding:14px 17px;font-weight:700;min-height:52px;transition:.2s}
+.opt:hover{border-color:var(--violet);transform:translateX(4px)}
+.opt.right{border-color:var(--teal);background:#d9f4f0;color:#0b4f47}
+.opt.wrong{border-color:var(--coral);background:#ffe3de;color:#7c2317}
+@media(prefers-color-scheme:dark){.opt.right{background:#123f3a;color:#a7ecdf}.opt.wrong{background:#4a2430;color:#ffc4b8}}
+.q-feed{margin-top:16px;font-weight:700;min-height:26px}
+.q-next{margin-top:8px;display:none}
+
+/* mentors + pricing + faq */
+.mentors{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.mentor{padding:22px;text-align:center;transition:transform .3s}
+.mentor:hover{transform:translateY(-5px)}
+.mentor .av{width:74px;height:74px;margin:0 auto 13px;border-radius:26px;display:grid;place-items:center;
+  font-family:"Bricolage Grotesque";font-weight:800;font-size:27px;color:#fff;transform:rotate(-4deg)}
+.mentor h3{font-size:18px}.mentor p{color:var(--muted);font-size:13.5px;font-weight:600}
+.mentor .tag{display:inline-block;margin-top:11px;background:var(--panel2);border-radius:99px;padding:5px 12px;font-size:12.5px;font-weight:800}
+.toggle{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:5px;gap:4px}
+.toggle button{border:none;background:none;border-radius:99px;padding:9px 19px;font-weight:800;color:var(--muted)}
+.toggle button.on{background:var(--violet);color:#fff}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+.plan{padding:28px;display:flex;flex-direction:column;gap:6px}
+.plan.hot{background:var(--side);color:#fff;border:none;transform:translateY(-10px)}
+.plan .badge{align-self:flex-start;background:var(--lime);color:var(--lime-ink);font-weight:800;font-size:12px;
+  letter-spacing:.08em;padding:5px 11px;border-radius:99px;text-transform:uppercase}
+.plan h3{font-size:21px}
+.plan .amt{font-family:"Bricolage Grotesque";font-size:40px;margin:8px 0 2px}
+.plan .amt small{font-size:15px;font-family:"Public Sans";font-weight:700;opacity:.65}
+.plan ul{list-style:none;padding:0;margin:16px 0 22px;display:grid;gap:10px;font-weight:600;font-size:14.5px}
+.plan li::before{content:"✓ ";color:var(--teal);font-weight:800}
+.plan .btn{margin-top:auto;width:100%}
+.faq{display:grid;gap:12px;max-width:820px}
+.faq details{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:4px 22px}
+.faq summary{font-weight:800;font-size:16.5px;padding:16px 0;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:14px;align-items:center;min-height:44px}
+.faq summary::after{content:"+";font-family:"Bricolage Grotesque";font-size:24px;color:var(--violet);flex:none}
+.faq details[open] summary::after{content:"–"}
+.faq details p{color:var(--muted);padding-bottom:18px;font-weight:500}
+.cta{margin-top:70px;background:linear-gradient(135deg,var(--violet),#9a5cf1 60%,var(--coral));color:#fff;
+  border-radius:30px;padding:clamp(30px,5vw,56px);text-align:center;position:relative;overflow:hidden}
+.cta::before,.cta::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.14)}
+.cta::before{width:280px;height:280px;top:-130px;left:-70px}
+.cta::after{width:200px;height:200px;bottom:-110px;right:-40px}
+.cta h2{font-size:clamp(30px,4.4vw,48px);position:relative;z-index:1}
+.cta p{opacity:.93;margin:12px auto 24px;max-width:52ch;position:relative;z-index:1}
+.cta .btn{position:relative;z-index:1;font-size:17px;padding:15px 30px}
+footer{margin-top:54px;border-top:1px solid var(--line);padding-top:26px;display:flex;flex-wrap:wrap;gap:14px;
+  justify-content:space-between;color:var(--muted);font-weight:600;font-size:14px}
+footer nav{display:flex;gap:20px;flex-wrap:wrap}
+footer a{padding:6px 2px}
+.toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,90px);background:var(--ink);color:var(--bg);font-weight:800;padding:14px 22px;
+  border-radius:22px;z-index:99;transition:transform .45s cubic-bezier(.2,.9,.3,1.2);box-shadow:var(--shadow);max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}.reveal{opacity:1;transform:none}
+}
+@media(max-width:1080px){
+  .grid{grid-template-columns:repeat(2,1fr)} .mentors{grid-template-columns:repeat(2,1fr)}
+  .hero{grid-template-columns:1fr} .path-wrap{grid-template-columns:1fr}
+  .node-detail{position:static} .quiz{grid-template-columns:1fr}
+}
+@media(max-width:820px){
+  .side{display:none} .main{margin-left:0;padding-top:0}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:60;
+    background:var(--side);color:#fff;margin:0 calc(-1*clamp(18px,4vw,52px)) 24px;padding:14px 18px}
+  .topbar .logo .mark{width:36px;height:36px;font-size:19px}
+  .topbar nav{display:flex;gap:4px}
+  .topbar nav a{font-weight:700;font-size:14px;padding:9px 10px;border-radius:10px;min-height:40px;display:flex;align-items:center}
+  .topbar nav a:hover{background:#241e4d}
+  .stats{grid-template-columns:repeat(2,1fr)} .plans{grid-template-columns:1fr}
+  .plan.hot{transform:none} .live .ph img{height:260px}
+}
+@media(max-width:560px){
+  .grid{grid-template-columns:1fr} .mentors{grid-template-columns:1fr 1fr}
+  .search{flex-direction:column} .search .btn{width:100%}
+  .goal{flex-direction:column;text-align:center}
+  .topbar nav a:nth-child(3){display:none}
+}
+</style>
+</head>
+<body>
+
+<aside class="side">
+  <a class="logo" href="#top" aria-label="SkillNest home">
+    <span class="mark">S</span>
+    <span><b>SkillNest</b><small>Learn · Grow · Earn</small></span>
+  </a>
+  <nav class="nav" aria-label="Main">
+    <a href="#top" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>Dashboard</a>
+    <a href="#courses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Courses</a>
+    <a href="#path"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="5" r="2.5"/><path d="M7.5 19H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h1.5" stroke-dasharray="3 3"/></svg>Learning Path</a>
+    <a href="#quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.4V14"/><circle cx="12" cy="17.4" r=".6" fill="currentColor"/></svg>Daily Quiz</a>
+    <a href="#mentors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6M18.6 15.4c1.6.8 2.6 2.3 3 4.6"/></svg>Mentors</a>
+    <a href="#pricing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l2.5 5.3 5.5.7-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.5-.7z"/></svg>Go Premium</a>
+  </nav>
+  <div class="streak">
+    <span class="flame" aria-hidden="true">🔥</span> <b>12-day streak</b>
+    <p>Keep it burning — one lesson today keeps the streak alive.</p>
+    <div class="week" aria-label="This week: Monday to Friday done, Saturday is today">
+      <span class="done">M</span><span class="done">T</span><span class="done">W</span><span class="done">T</span><span class="done">F</span><span class="today">S</span><span>S</span>
+    </div>
+  </div>
+  <div class="xp">
+    <b>Level 7 · <span id="xpVal">2,450</span> XP</b>
+    <p>550 XP to Level 8 — finish a quiz to jump ahead.</p>
+    <div class="bar"><i id="xpBar"></i></div>
+  </div>
+</aside>
+
+<div class="main" id="top">
+  <header class="topbar">
+    <a class="logo" href="#top"><span class="mark">S</span><span><b>SkillNest</b></span></a>
+    <nav aria-label="Main">
+      <a href="#courses">Courses</a><a href="#path">Path</a><a href="#quiz">Quiz</a><a href="#pricing">Premium</a>
+    </nav>
+  </header>
+
+  <div class="hello">
+    <div>
+      <p>Assalam-o-Alaikum, learner 👋 Ready when you are.</p>
+      <h1>Today, master <span class="rot" id="rotWord">Coding</span><br>one lesson at a time.</h1>
+    </div>
+    <span class="pill"><span class="dot"></span><span id="liveCount">3,284</span>&nbsp;learning live now</span>
+  </div>
+
+  <div class="hero">
+    <div class="card live" id="liveCard">
+      <div class="ph">
+        <img src="assets/img1.jpg" alt="A student wearing headphones, smiling while taking an online class on her laptop">
+        <span class="live-tag"><span class="dot"></span>LIVE CLASS</span>
+        <span class="watch" id="watchCount">👁 1,248 watching</span>
+        <div class="live-info">
+          <div>
+            <h2 id="liveTitle">JavaScript from Zero — Variables &amp; Logic</h2>
+            <p id="liveMeta">with Ahmed Raza · Web Development Bootcamp</p>
+            <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <button class="play" id="playBtn" aria-label="Play live class preview">
+            <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="playlist" id="playlist" role="listbox" aria-label="Up next lessons"></div>
+    </div>
+
+    <div class="side-stack">
+      <div class="card goal">
+        <div class="ring">
+          <svg width="104" height="104" viewBox="0 0 104 104">
+            <circle class="track" cx="52" cy="52" r="45" fill="none" stroke-width="11"/>
+            <circle class="prog" id="ringProg" cx="52" cy="52" r="45" fill="none" stroke-width="11"
+              stroke-dasharray="282.7" stroke-dashoffset="282.7"/>
+          </svg>
+          <b id="ringPct">0%</b>
+        </div>
+        <div>
+          <h3>Weekly goal</h3>
+          <p><strong>4 of 5 lessons</strong> done this week. One more and you earn the <strong>Consistent Learner</strong> badge 🏅</p>
+        </div>
+      </div>
+      <div class="card search-card">
+        <h3>What do you want to learn?</h3>
+        <form class="search" id="searchForm">
+          <input id="searchInput" type="search" placeholder="Try “design”, “python”, “english”…" aria-label="Search courses">
+          <button class="btn" type="submit">Search</button>
+        </form>
+        <div class="chips" id="quickChips">
+          <button class="chip" data-q="web">Web Dev</button>
+          <button class="chip" data-q="design">Design</button>
+          <button class="chip" data-q="data">Data</button>
+          <button class="chip" data-q="business">Business</button>
+          <button class="chip" data-q="english">English</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b><span data-count="850">0</span>+</b><span>expert-led courses</span></div>
+    <div class="stat"><b><span data-count="240">0</span>k</b><span>active students</span></div>
+    <div class="stat"><b><span data-count="96">0</span>%</b><span>finish their first course</span></div>
+    <div class="stat"><b>4.9★</b><span>average course rating</span></div>
+  </div>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="mq-track" id="mqTrack"></div>
+  </div>
+
+  <section id="courses">
+    <div class="sec-head">
+      <div><span class="kick">Course catalog</span><h2>Pick a skill. Start today.</h2></div>
+      <p>Short, practical courses in Urdu + English, with projects, quizzes and a certificate at the end.</p>
+    </div>
+    <div class="chips" id="catChips" style="margin:0 0 22px"></div>
+    <div class="grid" id="courseGrid"></div>
+  </section>
+
+  <section id="mine">
+    <div class="card mine">
+      <span class="kick">My learning</span>
+      <h2 class="disp" style="font-size:27px;margin-bottom:14px">Your enrolled courses</h2>
+      <div class="mine-list" id="mineList">
+        <p class="none">Nothing here yet — hit <strong>Enroll</strong> on any course above and it will show up here with your progress.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="path">
+    <div class="sec-head">
+      <div><span class="kick">Guided roadmap</span><h2>Zero to job-ready, step by step</h2></div>
+      <p>Tap any step to see exactly what you will learn and build at that stage.</p>
+    </div>
+    <div class="path-wrap">
+      <div class="path" id="pathNodes"></div>
+      <div class="card node-detail" id="nodeDetail"></div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <div class="card quiz">
+      <div class="quiz-left">
+        <span class="kick" style="background:rgba(255,255,255,.2);color:#fff">Daily quiz</span>
+        <h2>Test yourself,<br>earn XP ⚡</h2>
+        <p>Three quick questions. Every correct answer adds <strong>+50 XP</strong> to your level — watch the sidebar bar move.</p>
+        <div class="quiz-score"><span>Quiz score</span><br><b id="quizScore">0 / 3</b></div>
+      </div>
+      <div class="quiz-right" id="quizBox"></div>
+    </div>
+  </section>
+
+  <section id="mentors">
+    <div class="sec-head">
+      <div><span class="kick">Mentors</span><h2>Learn from people who do the work</h2></div>
+      <p>Weekly live Q&amp;A, project reviews and career guidance with every mentor.</p>
+    </div>
+    <div class="mentors" id="mentorGrid"></div>
+  </section>
+
+  <section id="pricing">
+    <div class="sec-head">
+      <div><span class="kick">Pricing</span><h2>One plan, every course</h2></div>
+      <div class="toggle" role="group" aria-label="Billing period">
+        <button id="billMonthly" class="on">Monthly</button>
+        <button id="billYearly">Yearly · save 40%</button>
+      </div>
+    </div>
+    <div class="plans" id="planGrid"></div>
+  </section>
+
+  <section id="faq">
+    <div class="sec-head">
+      <div><span class="kick">Questions</span><h2>Before you ask…</h2></div>
+    </div>
+    <div class="faq">
+      <details><summary>Are the courses in Urdu or English?</summary><p>Both. Lessons are taught in easy Urdu with English terms explained as you go — the same mix used in real offices and freelancing, so the vocabulary sticks.</p></details>
+      <details><summary>Do I get a certificate?</summary><p>Yes. Finish all lessons, pass the final quiz and submit the course project, and your verified SkillNest certificate is ready to share on LinkedIn or attach to a CV.</p></details>
+      <details><summary>Can I learn on my phone?</summary><p>Absolutely — every lesson streams smoothly on mobile data, and Premium lets you download lessons to watch offline on the bus, at work, anywhere.</p></details>
+      <details><summary>What if a course is not for me?</summary><p>Every paid plan comes with a 7-day, no-questions-asked refund. Try the live classes and projects first; if it is not clicking, you pay nothing.</p></details>
+      <details><summary>How do I pay from Pakistan?</summary><p>JazzCash, Easypaisa, debit/credit card and bank transfer are all accepted. Prices are in PKR — no surprise dollar conversions.</p></details>
+    </div>
+  </section>
+
+  <div class="cta">
+    <h2>Your future self is already<br>thanking you.</h2>
+    <p>Join 240,000+ students learning coding, design, data and business on SkillNest. First lesson is free — no card needed.</p>
+    <button class="btn lime" id="ctaBtn">Start learning free →</button>
+  </div>
+
+  <footer>
+    <span>© 2026 SkillNest · Learn · Grow · Earn</span>
+    <nav>
+      <a href="#courses">Courses</a><a href="#path">Roadmap</a><a href="#mentors">Mentors</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+    </nav>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+var $=function(s){return document.querySelector(s)};
+var toastT;
+function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show")},3200)}
+
+/* rotating hero word */
+var words=["Coding","Design","Data","English","Business","Marketing"],wi=0;
+setInterval(function(){wi=(wi+1)%words.length;var el=$("#rotWord");
+  el.style.transition="opacity .3s,transform .3s";el.style.opacity=0;el.style.transform="translateY(8px)";
+  setTimeout(function(){el.textContent=words[wi];el.style.opacity=1;el.style.transform="none"},300)},2600);
+
+/* live counters jitter */
+var live=3284,watch=1248;
+setInterval(function(){live+=Math.floor(Math.random()*21)-8;watch+=Math.floor(Math.random()*15)-5;
+  $("#liveCount").textContent=live.toLocaleString();
+  $("#watchCount").textContent="👁 "+watch.toLocaleString()+" watching"},3400);
+
+/* playlist */
+var lessons=[
+ {t:"JavaScript from Zero — Variables & Logic",m:"with Ahmed Raza · Web Development Bootcamp",d:"12:40",done:true},
+ {t:"CSS Flexbox in One Sitting",m:"with Ahmed Raza · Web Development Bootcamp",d:"09:15",done:true},
+ {t:"Build Your First Landing Page",m:"with Sana Iqbal · UI Design Basics",d:"18:02",done:false},
+ {t:"Python Loops, Explained Simply",m:"with Bilal Khan · Python for Everyone",d:"14:27",done:false}
+];
+var curLesson=0,playing=false;
+function renderPlaylist(){
+  $("#playlist").innerHTML=lessons.map(function(l,i){
+    return '<button class="lesson'+(i===curLesson?" on":"")+'" data-i="'+i+'" role="option" aria-selected="'+(i===curLesson)+'">'
+      +'<span class="n">'+(i+1)+'</span><span><b>'+l.t+'</b><small>'+l.d+' · '+(i===curLesson?"now showing":l.done?"completed":"up next")+'</small></span>'
+      +(l.done&&i!==curLesson?'<span class="tick">✓</span>':"")+'</button>'}).join("");
+  Array.prototype.forEach.call(document.querySelectorAll(".lesson"),function(b){
+    b.onclick=function(){selectLesson(+b.dataset.i)}});
+}
+function selectLesson(i){curLesson=i;$("#liveTitle").textContent=lessons[i].t;
+  $("#liveMeta").textContent=lessons[i].m;renderPlaylist()}
+renderPlaylist();
+$("#playBtn").onclick=function(){playing=!playing;
+  $("#liveCard").classList.toggle("playing",playing);
+  $("#playIcon").innerHTML=playing?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4.5v15l13-7.5z"/>';
+  $("#playBtn").setAttribute("aria-label",playing?"Pause live class preview":"Play live class preview");
+  toast(playing?"▶ Now playing: "+lessons[curLesson].t:"Paused — your progress is saved")};
+
+/* ring + xp + counters */
+setTimeout(function(){
+  $("#ringProg").style.strokeDashoffset=282.7*(1-.8);
+  var p=0,iv=setInterval(function(){p+=2;if(p>=80){p=80;clearInterval(iv)}$("#ringPct").textContent=p+"%"},28);
+  $("#xpBar").style.width="82%";
+},350);
+var counted=false;
+function runCounters(){if(counted)return;counted=true;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-count]"),function(el){
+    var end=+el.dataset.count,v=0,step=Math.max(1,Math.round(end/45));
+    var iv=setInterval(function(){v+=step;if(v>=end){v=end;clearInterval(iv)}el.textContent=v},26)})}
+
+/* marquee */
+var skills=["Web Development","UI / UX Design","Python","Data Analytics","Digital Marketing","Spoken English","Freelancing","Video Editing","Excel & Sheets","AI Tools"];
+var half=skills.map(function(s){return "<span>"+s+" <i>✦</i></span>"}).join("");
+$("#mqTrack").innerHTML=half+half;
+
+/* courses */
+var courses=[
+ {id:1,title:"Web Development Bootcamp",cat:"Coding",img:"assets/img2.jpg",alt:"A developer writing code on a laptop",lvl:"Beginner",lessons:86,hours:"24h",rating:"4.9",students:"18.2k",price:4999,old:8999,keys:"web html css javascript coding"},
+ {id:2,title:"UI / UX Design Masterclass",cat:"Design",img:"assets/img3.jpg",alt:"A designer sketching interface ideas on a graphics tablet",lvl:"Beginner",lessons:64,hours:"16h",rating:"4.8",students:"12.6k",price:4499,old:7999,keys:"design ui ux figma graphic"},
+ {id:3,title:"Data Analytics with Python",cat:"Data",img:"assets/img4.jpg",alt:"Analytics charts and graphs on a laptop screen",lvl:"Intermediate",lessons:72,hours:"20h",rating:"4.9",students:"9.8k",price:5999,old:9999,keys:"data python analytics excel charts"},
+ {id:4,title:"Digital Marketing & Freelancing",cat:"Business",img:"assets/img5.jpg",alt:"A team planning a marketing campaign around a laptop",lvl:"Beginner",lessons:58,hours:"14h",rating:"4.7",students:"15.4k",price:3999,old:6999,keys:"business marketing freelancing ads social"},
+ {id:5,title:"Spoken English — Confident & Fluent",cat:"Language",img:"assets/img6.jpg",alt:"Books and notes for learning a new language",lvl:"All levels",lessons:90,hours:"18h",rating:"4.8",students:"21.1k",price:2999,old:5499,keys:"english language speaking ielts grammar"},
+ {id:6,title:"Study Skills & Exam Success",cat:"Language",img:"assets/img1.jpg",alt:"A student studying online with headphones and notebooks",lvl:"All levels",lessons:40,hours:"8h",rating:"4.9",students:"7.3k",price:1999,old:3999,keys:"study exam school focus notes english"}
+];
+var cats=["All","Coding","Design","Data","Business","Language"],activeCat="All",query="",enrolled={};
+function renderChips(){
+  $("#catChips").innerHTML=cats.map(function(c){
+    return '<button class="chip'+(c===activeCat?" on":"")+'" data-cat="'+c+'">'+c+'</button>'}).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#catChips .chip"),function(b){
+    b.onclick=function(){activeCat=b.dataset.cat;renderChips();renderCourses()}});
+}
+function fmt(n){return "Rs "+n.toLocaleString()}
+function renderCourses(){
+  var list=courses.filter(function(c){
+    return (activeCat==="All"||c.cat===activeCat)
+      &&(!query||(c.title+" "+c.cat+" "+c.keys).toLowerCase().indexOf(query)>-1)});
+  $("#courseGrid").innerHTML=list.length?list.map(function(c){
+    var inC=!!enrolled[c.id];
+    return '<article class="card course"><div class="thumb"><img src="'+c.img+'" alt="'+c.alt+'" loading="lazy">'
+      +'<span class="cat">'+c.cat+'</span><span class="lvl">'+c.lvl+'</span></div>'
+      +'<div class="body"><h3>'+c.title+'</h3>'
+      +'<div class="meta"><span class="star">★ '+c.rating+'</span><span>'+c.lessons+' lessons</span><span>'+c.hours+' video</span><span>'+c.students+' students</span></div>'
+      +'<div class="foot"><span class="price">'+fmt(c.price)+'<small>'+fmt(c.old)+'</small></span>'
+      +'<button class="enroll'+(inC?" in":"")+'" data-id="'+c.id+'">'+(inC?"✓ Enrolled":"Enroll")+'</button></div></div></article>'}).join("")
+    :'<div class="card empty">No course matches “'+query+'” yet.<br>Try “design”, “python” or “english” — or clear the filter.</div>';
+  Array.prototype.forEach.call(document.querySelectorAll(".enroll"),function(b){
+    b.onclick=function(){toggleEnroll(+b.dataset.id)}});
+}
+function toggleEnroll(id){
+  var c=courses.filter(function(x){return x.id===id})[0];
+  if(enrolled[id]){delete enrolled[id];toast("Removed “"+c.title+"” from My Learning")}
+  else{enrolled[id]=Math.floor(Math.random()*35)+5;
+    toast("🎉 Enrolled in “"+c.title+"” — first lesson is ready!")}
+  renderCourses();renderMine();
+}
+function renderMine(){
+  var ids=Object.keys(enrolled);
+  $("#mineList").innerHTML=ids.length?ids.map(function(id){
+    var c=courses.filter(function(x){return x.id==id})[0],p=enrolled[id];
+    return '<div class="mine-item"><b>'+c.title+'</b><span class="bar"><i style="width:'+p+'%"></i></span>'
+      +'<small>'+p+'% complete</small><button class="btn ghost" data-resume="'+c.id+'">Resume →</button></div>'}).join("")
+    :'<p class="none">Nothing here yet — hit <strong>Enroll</strong> on any course above and it will show up here with your progress.</p>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-resume]"),function(b){
+    b.onclick=function(){var c=courses.filter(function(x){return x.id==b.dataset.resume})[0];
+      toast("▶ Resuming “"+c.title+"” at "+enrolled[c.id]+"% — keep going!")}});
+}
+renderChips();renderCourses();renderMine();
+
+/* search */
+function doSearch(q){query=q.trim().toLowerCase();activeCat="All";renderChips();renderCourses();
+  document.getElementById("courses").scrollIntoView({behavior:"smooth"});
+  toast(query?"Showing courses matching “"+q.trim()+"”":"Showing all courses")}
+$("#searchForm").onsubmit=function(e){e.preventDefault();doSearch($("#searchInput").value)};
+Array.prototype.forEach.call(document.querySelectorAll("#quickChips .chip"),function(b){
+  b.onclick=function(){$("#searchInput").value=b.textContent;doSearch(b.dataset.q)}});
+
+/* learning path */
+var steps=[
+ {t:"Foundations",d:"Computer basics, typing, internet skills and how the web actually works.",done:true,
+  items:["Computer & internet essentials","Typing speed to 35+ wpm","Files, folders & cloud drives","Staying safe online"]},
+ {t:"Core Skill",d:"Pick one track — coding, design, data or marketing — and go deep with projects.",done:true,
+  items:["Track fundamentals, step by step","5 guided mini-projects","Weekly mentor code/design reviews","Quizzes after every module"]},
+ {t:"Build & Portfolio",d:"Turn skills into proof: real projects, a portfolio site and a polished profile.",done:false,
+  items:["2 portfolio-grade projects","Personal portfolio website","GitHub / Behance profile setup","Writing about your work"]},
+ {t:"Freelance & Earn",d:"Win your first clients on Fiverr and Upwork, price your work and deliver like a pro.",done:false,
+  items:["Gig & proposal writing","Pricing without underselling","Client communication scripts","First-order playbook"]},
+ {t:"Job Ready",d:"CV, LinkedIn, interview practice and referrals through SkillNest hiring partners.",done:false,
+  items:["CV that passes the 6-second test","Mock interviews with mentors","LinkedIn optimisation","Partner-company referrals"]}
+];
+var curStep=2;
+function renderPath(){
+  $("#pathNodes").innerHTML=steps.map(function(s,i){
+    return '<button class="node'+(s.done?" done":"")+(i===curStep?" on":"")+'" data-i="'+i+'">'
+      +'<span class="ball">'+(s.done?"✓":(i+1))+'</span><span><b>'+s.t+'</b><p>'+s.d+'</p></span></button>'}).join("");
+  Array.prototype.forEach.call(document.querySelectorAll(".node"),function(b){
+    b.onclick=function(){curStep=+b.dataset.i;renderPath()}});
+  var s=steps[curStep];
+  $("#nodeDetail").innerHTML='<span class="kick">Step '+(curStep+1)+' of '+steps.length+(s.done?" · completed":"")+'</span>'
+    +'<h3>'+s.t+'</h3><p>'+s.d+'</p><ul>'
+    +s.items.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul>'
+    +'<button class="btn lime" id="stepBtn">'+(s.done?"Review this step":"Start this step")+' →</button>';
+  $("#stepBtn").onclick=function(){toast((s.done?"Reviewing":"Starting")+" “"+s.t+"” — lesson 1 is queued for you")};
+}
+renderPath();
+
+/* quiz */
+var quiz=[
+ {q:"Which tag creates a link in HTML?",opts:["<link>","<a>","<href>","<url>"],a:1,why:"<a> (anchor) with an href attribute makes a clickable link."},
+ {q:"In design, what does “UX” stand for?",opts:["User Experience","Universal X-ray","Ultra Expression","User Extension"],a:0,why:"UX = User Experience — how a product feels to use."},
+ {q:"What is 15% of 200?",opts:["20","25","30","35"],a:2,why:"10% of 200 is 20, plus 5% (10) makes 30."}
+];
+var qi=0,score=0,xp=2450,answered=false;
+function renderQuiz(){
+  if(qi>=quiz.length){
+    $("#quizBox").innerHTML='<p class="q-num">Quiz complete</p><h3>'
+      +(score===3?"Perfect score — mashallah! 🏆":score===2?"Great effort! 💪":"Good start — practice makes perfect 🌱")
+      +'</h3><p style="color:var(--muted);font-weight:600">You scored '+score+' / 3 and earned +'+(score*50)+' XP. Come back tomorrow for a fresh set.</p>'
+      +'<button class="btn q-next" id="qRetry" style="display:inline-block;margin-top:18px">Play again</button>';
+    $("#qRetry").onclick=function(){qi=0;score=0;$("#quizScore").textContent="0 / 3";renderQuiz()};
+    return;
+  }
+  var item=quiz[qi];answered=false;
+  $("#quizBox").innerHTML='<p class="q-num">Question '+(qi+1)+' of '+quiz.length+'</p><h3>'+item.q+'</h3>'
+    +'<div class="opts">'+item.opts.map(function(o,i){
+      return '<button class="opt" data-i="'+i+'">'+o.replace(/</g,"&lt;")+'</button>'}).join("")+'</div>'
+    +'<p class="q-feed" id="qFeed"></p>'
+    +'<button class="btn q-next" id="qNext">'+(qi===quiz.length-1?"See my result":"Next question")+' →</button>';
+  Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(b){
+    b.onclick=function(){
+      if(answered)return;answered=true;var pick=+b.dataset.i;
+      Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(o){
+        if(+o.dataset.i===item.a)o.classList.add("right");
+        else if(o===b)o.classList.add("wrong")});
+      if(pick===item.a){score++;xp+=50;$("#xpVal").textContent=xp.toLocaleString();
+        $("#xpBar").style.width=Math.min(100,82+score*6)+"%";
+        $("#qFeed").textContent="✅ Correct! +50 XP. "+item.why}
+      else{$("#qFeed").textContent="❌ Not quite. "+item.why}
+      $("#quizScore").textContent=score+" / 3";
+      $("#qNext").style.display="inline-block";
+    }});
+  $("#qNext").onclick=function(){qi++;renderQuiz()};
+}
+renderQuiz();
+
+/* mentors */
+var mentors=[
+ {n:"Ahmed Raza",r:"Senior Web Developer",tag:"Web Dev",c:"#6c4cf1",i:"AR"},
+ {n:"Sana Iqbal",r:"Product Designer",tag:"UI / UX",c:"#ff6b57",i:"SI"},
+ {n:"Bilal Khan",r:"Data Scientist",tag:"Python & Data",c:"#12b5a5",i:"BK"},
+ {n:"Maryam Aslam",r:"English Coach & IELTS Trainer",tag:"Spoken English",c:"#ffb020",i:"MA"}
+];
+$("#mentorGrid").innerHTML=mentors.map(function(m){
+  return '<div class="card mentor"><div class="av" style="background:'+m.c+'">'+m.i+'</div>'
+    +'<h3>'+m.n+'</h3><p>'+m.r+'</p><span class="tag">'+m.tag+'</span></div>'}).join("");
+
+/* pricing */
+var yearly=false;
+var plans=[
+ {n:"Starter",m:0,y:0,hot:false,feats:["Free intro lessons","Daily quiz & XP","Community access","Mobile learning"]},
+ {n:"Premium",m:1499,y:899,hot:true,feats:["All 850+ courses unlocked","Certificates included","Offline downloads","Live classes & mentor Q&A","Project reviews"]},
+ {n:"Premium + Career",m:2999,y:1799,hot:false,feats:["Everything in Premium","1-on-1 mentor sessions","CV & portfolio review","Mock interviews","Job referrals"]}
+];
+function renderPlans(){
+  $("#planGrid").innerHTML=plans.map(function(p){
+    var amt=yearly?p.y:p.m;
+    return '<div class="card plan'+(p.hot?" hot":"")+'">'
+      +(p.hot?'<span class="badge">Most popular</span>':"")
+      +'<h3>'+p.n+'</h3><div class="amt">'+(amt===0?"Free":fmt(amt))+(amt?'<small> / month</small>':"")+'</div>'
+      +'<p style="opacity:.75;font-weight:600;font-size:14px">'+(amt===0?"Forever free, no card needed":yearly?"Billed yearly — save 40%":"Billed monthly, cancel anytime")+'</p>'
+      +'<ul>'+p.feats.map(function(f){return "<li>"+f+"</li>"}).join("")+'</ul>'
+      +'<button class="btn'+(p.hot?" lime":" ghost")+'" data-plan="'+p.n+'">'
+      +(amt===0?"Start free":"Choose "+p.n)+'</button></div>'}).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-plan]"),function(b){
+    b.onclick=function(){toast("🎉 "+b.dataset.plan+" selected — welcome to SkillNest! Check your email to activate.")}});
+}
+renderPlans();
+$("#billMonthly").onclick=function(){yearly=false;this.classList.add("on");$("#billYearly").classList.remove("on");renderPlans()};
+$("#billYearly").onclick=function(){yearly=true;this.classList.add("on");$("#billMonthly").classList.remove("on");renderPlans()};
+
+$("#ctaBtn").onclick=function(){document.getElementById("courses").scrollIntoView({behavior:"smooth"});
+  toast("Pick any course below — your first lesson is free 🎓")};
+
+/* nav active state + reveal */
+Array.prototype.forEach.call(document.querySelectorAll(".nav a"),function(a){
+  a.onclick=function(){Array.prototype.forEach.call(document.querySelectorAll(".nav a"),function(x){x.classList.remove("on")});
+    a.classList.add("on")}});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){
+  if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12});
+Array.prototype.forEach.call(document.querySelectorAll(".reveal"),function(el){io.observe(el)});
+var io2=new IntersectionObserver(function(es){es.forEach(function(e){
+  if(e.isIntersecting){runCounters();io2.disconnect()}})},{threshold:.3});
+io2.observe(document.querySelector(".stats"));
+</script>
+</body>
+</html>
